@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HELLBOUND</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -10%,#51213c,#17121e 55%,#08090f);color:#f8edf2;font:14px system-ui}main{width:min(100%,1100px)}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}.logo{font-size:clamp(30px,5vw,48px);font-weight:950;letter-spacing:.2em;text-shadow:0 0 26px #e52e5c}.sub,.build{font:10px monospace;letter-spacing:.25em;color:#c18fa4}.frame{border:1px solid #a34c68;box-shadow:0 0 0 5px #211521,0 24px 70px #000b;background:#080910}.playfield{display:block!important;position:relative!important;width:100%!important;height:560px!important;min-height:560px!important;max-height:560px!important;overflow:hidden!important;background:#111322!important;border-bottom:1px solid #67364b}canvas#game{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;aspect-ratio:auto!important;image-rendering:pixelated!important;background:#111322!important;border:0!important}.status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#1c1521;border-top:1px solid #67364b;color:#c8b4c1;font:10px monospace;letter-spacing:.12em}button{background:#401e31;border:1px solid #ad4a69;color:white;padding:8px 13px;font-weight:800;cursor:pointer}.controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a99bab;font:10px monospace;margin-top:13px}.controls b{color:#f2dce5}.foot{font:10px monospace;color:#8b7487;margin-top:12px}
-</style></head><body><main><header><div><div class="logo">HELLBOUND</div><div class="sub">THE PIT HAS NO EXIT</div></div><div class="build">ARCADE SYSTEM // BUILD 1.0.1</div></header>
+</style></head><body><main><header><div><div class="logo">HELLBOUND</div><div class="sub">THE PIT HAS NO EXIT</div></div><div class="build">ARCADE SYSTEM // BUILD 1.1 // HIGH-RES SPRITES</div></header>
 <div class="frame"><div class="playfield"><canvas id="game" width="384" height="224" tabindex="0" aria-label="HELLBOUND game playfield"></canvas></div><div class="status"><span>MODE: ARCADE / LOCAL VERSUS</span><span id="status">PRESS ENTER</span><button id="reset">RETURN TO MENU</button></div></div>
 <div class="controls"><span><b>P1</b> A/D MOVE · W JUMP · S CROUCH · Q DASH · F LIGHT · G HEAVY · H SPECIAL · R ULTIMATE · T GUARD</span><span><b>P2</b> ←/→ MOVE · ↑ JUMP · ↓ CROUCH · O DASH · J LIGHT · K HEAVY · L SPECIAL · U ULTIMATE · I GUARD</span></div><div class="foot">384 × 224 PIXEL PLAYFIELD · BUILD 1.0 — ORIGINAL FIGHTER SPRITES</div></main>
 <script>
@@ -12,7 +12,9 @@ window.addEventListener('error',e=>{status.textContent='GAME ERROR: '+(e.message
 window.addEventListener('unhandledrejection',e=>{status.textContent='LOAD ERROR: '+String(e.reason||'unknown error');});
 const FLOOR=183, names=['HANK','REAPER','PHANTOM'], colors=['#ff4668','#d8d1df','#c5a2ff'];
 let mode='title',frame=0,seconds=99,selection=[0,1],turn=0,shake=0,particles=[],p1,p2,winner=-1;
-const spriteAtlas=new Image();let spritesReady=false;fetch('./assets/sprites/hellbound-fighters.webp.b64').then(r=>{if(!r.ok)throw new Error('sprite file HTTP '+r.status);return r.text();}).then(b64=>{spriteAtlas.src='data:image/webp;base64,'+b64.trim();spriteAtlas.onload=()=>{spritesReady=true;};spriteAtlas.onerror=()=>{status.textContent='SPRITE IMAGE FAILED — USING FALLBACK ART';};}).catch(e=>{status.textContent='SPRITES NOT FOUND — USING FALLBACK ART';});
+const spriteAtlases=[new Image(),new Image(),new Image()];let spritesReady=[false,false,false];
+const spritePaths=['hank-atlas.webp','reaper-atlas.webp','phantom-atlas.webp'];
+spriteAtlases.forEach((img,i)=>{img.onload=()=>{spritesReady[i]=true;};img.onerror=()=>{status.textContent='SPRITE FILE MISSING: '+spritePaths[i]+' — ADD THE NEW ATLAS FILES';};img.src='./assets/sprites/'+spritePaths[i];});
 const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}];
 function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}));seconds=99;mode='fight';status.textContent='FIGHT!';}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
@@ -23,23 +25,27 @@ function backdrop(){let grad=ctx.createLinearGradient(0,0,0,224);grad.addColorSt
 for(let i=0;i<11;i++){let x=i*39-8,h=48+(i*17)%39;rect(x,166-h,27,h,'#171725');rect(x+3,169-h,2,h-8,'#382338');}
 glow(192,78,43,'#b62c52',.12);ctx.fillStyle='#47263c';ctx.beginPath();ctx.arc(192,78,27,0,7);ctx.fill();rect(0,176,384,48,'#12111a');rect(0,176,384,2,'#a84966');for(let i=0;i<12;i++){ctx.strokeStyle='#261d2a';ctx.beginPath();ctx.moveTo(i*34,183);ctx.lineTo(i*34+17,223);ctx.stroke();}}
 function drawFighter(p,id){
- const x=Math.round(p.x),ground=FLOOR+(p.crouch?4:0),y=Math.round((p.y||FLOOR)),color=colors[id];
+ const x=Math.round(p.x),y=Math.round((p.y||FLOOR)),color=colors[id];
  const moving=Math.abs(p.vx||0)>.2;
- let pose=p.stun>0?4:(p.attack>0?4:(p.crouch?2:(y<FLOOR-2?3:(moving||p.dash>0?1:0))));
- glow(x,FLOOR-3,17,color,.14);
- if(spritesReady){
-   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,0);ctx.scale(p.face,1);
-   const dw=54,dh=61,dy=y-dh+3;
-   ctx.drawImage(spriteAtlas,pose*32,id*32,32,32,-dw/2,dy,dw,dh);
+ let pose=p.stun>0?7:(p.attack>0?6:(p.guard?3:(p.crouch?2:(p.dash>0?4:(y<FLOOR-2?5:(moving?1:0))))));
+ glow(x,FLOOR-3,19,color,.12);
+ const atlas=spriteAtlases[id];
+ if(spritesReady[id]){
+   ctx.save();
+   ctx.imageSmoothingEnabled=true;
+   ctx.translate(x,0);
+   ctx.scale(p.face,1);
+   const dw=72,dh=128,dy=y-dh+3;
+   ctx.drawImage(atlas,pose*192,0,192,341,-dw/2,dy,dw,dh);
    ctx.restore();
  }else{
-   rect(x-9,y-40,18,34,color);rect(x-7,y-52,14,13,'#24232d');
+   rect(x-10,y-42,20,36,color);rect(x-8,y-55,16,13,'#24232d');
  }
  if(p.guard){ctx.save();ctx.globalAlpha=.65;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,FLOOR-30,31,-1.15,1.15);ctx.stroke();ctx.restore();}
  if(p.attack>0){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=p.special?4:2;ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x+p.face*15,FLOOR-31,27,-.95,.8);ctx.stroke();ctx.restore();}
  if(p.special>0){glow(x+p.face*28,FLOOR-29,15,color,.42);text(id===0?'REDLINE':id===1?'SOUL':'PHASE',x,FLOOR-70,5,color,'center');}
  if(p.ultimate>0){ctx.save();ctx.globalAlpha=.55;ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+p.face*32,FLOOR-32,48,frame*.12,frame*.12+2.7);ctx.stroke();ctx.restore();}
- rect(x-13,FLOOR+1,26,2,'#07070b');
+ rect(x-16,FLOOR+1,32,2,'#07070b');
 }
 function hud(){
  text('1P '+names[selection[0]],8,11);text(names[selection[1]]+' 2P',376,11,8,'#fff','right');
