@@ -9,7 +9,8 @@
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),status=document.getElementById('status'),keys=Object.create(null);
 const FLOOR=183, names=['HANK','REAPER','PHANTOM'], colors=['#ff4668','#d8d1df','#c5a2ff'];
-let mode='title',frame=0,seconds=99,selection=[0,1],turn=0,shake=0,particles=[],p1,p2,winner=-1;\nconst spriteAtlas=new Image();let spritesReady=false;fetch('assets/sprites/hellbound-fighters.webp.b64').then(r=>r.text()).then(b64=>{spriteAtlas.src='data:image/webp;base64,'+b64.trim();spriteAtlas.onload=()=>spritesReady=true;}).catch(()=>{});
+let mode='title',frame=0,seconds=99,selection=[0,1],turn=0,shake=0,particles=[],p1,p2,winner=-1;
+const spriteAtlas=new Image();let spritesReady=false;fetch('assets/sprites/hellbound-fighters.webp.b64').then(r=>r.text()).then(b64=>{spriteAtlas.src='data:image/webp;base64,'+b64.trim();spriteAtlas.onload=()=>spritesReady=true;}).catch(()=>{});
 const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}];
 function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}));seconds=99;mode='fight';status.textContent='FIGHT!';}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
