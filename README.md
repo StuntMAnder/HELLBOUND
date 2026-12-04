@@ -33,3 +33,13 @@ The sprite atlas was prepared from the supplied combined character sheet. It is 
 
 ## Development notes
 This is an upgraded playable prototype, not a finished commercial fighting-game engine. Frame-perfect hitboxes, complete frame data, sound, stage variety, CPU opponents, and fully hand-animated ultimate sequences remain future polish items.
+
+
+## High-resolution character sprites (Build 1.1)
+
+The game renderer now loads three separate 8-pose, high-resolution atlases:
+- `assets/sprites/hank-atlas.webp`
+- `assets/sprites/reaper-atlas.webp`
+- `assets/sprites/phantom-atlas.webp`
+
+Each frame is 192 × 341 pixels. Upload the three `.webp` files from `HELLBOUND_HighRes_Sprites_v1.1.zip` into `assets/sprites/` on the `main` branch. The previous tiny combined atlas is no longer used by the renderer.
