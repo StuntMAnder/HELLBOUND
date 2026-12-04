@@ -22,7 +22,7 @@ glow(192,78,43,'#b62c52',.12);ctx.fillStyle='#47263c';ctx.beginPath();ctx.arc(19
 function drawFighter(p,id){
  const x=Math.round(p.x),ground=FLOOR+(p.crouch?4:0),y=Math.round((p.y||FLOOR)),color=colors[id];
  const moving=Math.abs(p.vx||0)>.2;
- let pose=p.stun>0?7:(p.attack>0?6:(p.guard?3:(p.crouch?2:(p.dash>0?4:(y<FLOOR-2?5:(moving?1:0))))));
+ let pose=p.stun>0?4:(p.attack>0?4:(p.crouch?2:(y<FLOOR-2?3:(moving||p.dash>0?1:0))));
  glow(x,FLOOR-3,17,color,.14);
  if(spritesReady){
    ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,0);ctx.scale(p.face,1);
