@@ -24,8 +24,8 @@ Press Enter to advance, confirm, or rematch. Press Escape to return to fighter s
 ## Current build
 - 384 × 224 internal canvas resolution.
 - Title screen, two-player fighter select, local versus match, health bars, timer, hit reactions, and rematch flow.
-- Original sprite atlas with 8 pose cells for each fighter: Hank, Reaper, and Phantom.
-- Sprite poses switch for idle, movement, crouch, guard, dash, jump, attack, and hit/recovery states.
+- Original sprite atlas with 5 pose cells for each fighter: idle, walk, crouch, jump, and attack.
+- Sprite poses switch for idle, movement, crouch, jump, and attack; guard and dash add visual effects and movement states.
 - Special attacks, meter gain, and character-specific cinematic ultimate names: REDLINE, LAST BREATH, and ZERO POINT.
 
 ## Sprite atlas
