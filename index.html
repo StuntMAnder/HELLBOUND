@@ -56,12 +56,35 @@ function update(p,o,i){
  p.face=o.x>p.x?1:-1;p.guard=!!guard&&p.stun===0;p.crouch=!!down&&p.vy===0&&!p.guard;
  if(p.stun>0){p.stun--;p.attack=0;}
  else{
-   if(p.cd>0)p.cd--;if(p.specialCd>0)p.specialCd--;
+   if(p.cd>0)p.cd--;
+   if(p.specialCd>0)p.specialCd--;
    if(dash&&!p.cd){p.dash=8;p.cd=35;}
-   if(p.dash>0){p.dash--;p.vx=p.face*5.5;}else p.vx=p.guard?0:(right?1:0)-(left?1:0);
-   p.x+=p.vx*(p.crouch?.35:1.7);
+   if(p.dash>0){p.dash--;p.vx=p.face*5.5;}
+   else{p.vx=p.guard?0:(right?1:0)-(left?1:0);}
+   p.x+=p.vx*(p.crouch?0.35:1.7);
    if(jump&&p.vy===0&&!p.crouch)p.vy=-5.3;
-   if((light||heavy)&&!p.attack){p.attack=heavy?22:15;pfunction combat(){
+   if((light||heavy)&&!p.attack){p.attack=heavy?22:15;p.damage=heavy?10:5;p.special=0;}
+   if(specialKey&&!p.specialLock&&p.specialCd===0){
+     p.specialLock=true;p.specialCd=48;p.special=24;p.attack=27;p.damage=13;
+     p.specialType=down?'low':(p.face===1?(right?'forward':'normal'):(left?'forward':'normal'));
+     p.meter=Math.min(100,p.meter+8);shake=2;
+   }
+   if(!specialKey)p.specialLock=false;
+   if(ultimateKey&&!p.ultimateLock&&p.meter>=100){
+     p.ultimateLock=true;p.ultimate=78;p.attack=78;p.damage=0;p.meter=0;
+     o.hp=Math.max(0,o.hp-30);o.stun=48;shake=7;
+     for(let n=0;n<18;n++)particles.push({x:p.x,y:FLOOR-28,vx:(Math.random()-.5)*4,vy:-Math.random()*3,life:24,c:colors[i]});
+   }
+   if(!ultimateKey)p.ultimateLock=false;
+ }
+ p.y=(p.y||FLOOR)+p.vy;p.vy+=0.28;
+ if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;}
+ p.x=Math.max(25,Math.min(359,p.x));
+ if(p.attack>0)p.attack--;
+ if(p.special>0)p.special--;
+ if(p.ultimate>0)p.ultimate--;
+}
+function combat(){
  let a=fighters[0],b=fighters[1];update(a,b,0);update(b,a,1);
  for(let [p,o] of [[a,b],[b,a]]){
    if(p.attack>7&&Math.abs(p.x-o.x)<(p.special?57:38)&&Math.abs((p.y||FLOOR)-(o.y||FLOOR))<31){
