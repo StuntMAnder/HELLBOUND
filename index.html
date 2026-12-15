@@ -34,7 +34,7 @@ function drawFighter(p,id,playerIndex=-1){
  const atlas=spriteAtlases[id];
  if(spritesReady[id]){
    ctx.save();
-   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingEnabled=false;
    ctx.translate(x,0);
    ctx.scale(p.face,1);
    const dw=60,dh=106,dy=y-dh+3;
