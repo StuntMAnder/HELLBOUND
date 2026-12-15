@@ -16,8 +16,8 @@ let mode='title',frame=0,seconds=99,selection=[0,1],turn=0,shake=0,particles=[],
 const spriteAtlases=[new Image(),new Image(),new Image()];let spritesReady=[false,false,false];
 const spritePaths=['hank-atlas.webp','reaper-atlas.webp','phantom-atlas.webp'];
 spriteAtlases.forEach((img,i)=>{img.onload=()=>{spritesReady[i]=true;};img.onerror=()=>{status.textContent='SPRITE FILE MISSING: '+spritePaths[i]+' — ADD THE NEW ATLAS FILES';};img.src='./assets/sprites/'+spritePaths[i];});
-const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1}];
-function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1}));seconds=99;mode='fight';status.textContent='FIGHT!';}
+const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,attackLock:false,jumpLock:false,hitTarget:-1},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,attackLock:false,jumpLock:false,hitTarget:-1}];
+function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,attackLock:false,jumpLock:false,hitTarget:-1}));seconds=99;mode='fight';status.textContent='FIGHT!';}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 function text(s,x,y,size=8,color='#fff',align='left'){ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.textAlign=align;ctx.fillText(s,x,y);}
 function poly(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(v=>ctx.lineTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
@@ -83,33 +83,55 @@ function update(p,o,i){
  const left=i?keys.ArrowLeft:keys.a,right=i?keys.ArrowRight:keys.d,jump=i?keys.ArrowUp:keys.w,down=i?keys.ArrowDown:keys.s;
  const guard=i?keys.i:keys.t,dash=i?keys.o:keys.q,light=i?keys.j:keys.f,heavy=i?keys.k:keys.g;
  const specialKey=i?keys.l:keys.h,ultimateKey=i?keys.u:keys.r;
- p.face=o.x>p.x?1:-1;p.guard=!!guard&&p.stun===0;p.crouch=!!down&&p.vy===0&&!p.guard;
- if(p.stun>0){p.stun--;p.attack=0;}
- else{
+ if(o.x!==p.x)p.face=o.x>p.x?1:-1;
+ p.guard=!!guard&&p.stun===0;
+ p.crouch=!!down&&p.vy===0&&!p.guard;
+ if(!jump)p.jumpLock=false;
+ if(!light&&!heavy)p.attackLock=false;
+ if(p.stun>0){
+   p.stun--;
+   p.attack=0;
+   p.dash=0;
+   p.x+=p.vx;
+   p.vx*=.72;
+   if(Math.abs(p.vx)<.12)p.vx=0;
+ }else{
    if(p.cd>0)p.cd--;
    if(p.specialCd>0)p.specialCd--;
    if(dash&&!p.cd){p.dash=8;p.cd=35;}
    if(p.dash>0){p.dash--;p.vx=p.face*5.5;}
    else{p.vx=p.guard?0:(right?1:0)-(left?1:0);}
    p.x+=p.vx*(p.crouch?0.35:1.7);
-   if(jump&&p.vy===0&&!p.crouch)p.vy=-5.3;
-   if((light||heavy)&&!p.attack){p.attack=heavy?22:15;p.damage=heavy?10:5;p.special=0;p.hitTarget=-1;}
-   if(specialKey&&!p.specialLock&&p.specialCd===0){
-     p.specialLock=true;p.specialCd=48;p.special=24;p.attack=27;p.damage=13;p.hitTarget=-1;
-     p.specialType=down?'low':(p.face===1?(right?'forward':'normal'):(left?'forward':'normal'));
-     p.meter=Math.min(100,p.meter+8);shake=2;
+   if(jump&&!p.jumpLock&&p.vy===0&&!p.crouch){p.vy=-5.3;p.jumpLock=true;}
+   if(!p.guard&&!p.attackLock&&(light||heavy)){
+     p.attack=heavy?22:15;
+     p.damage=heavy?10:5;
+     p.special=0;
+     p.hitTarget=-1;
+     p.attackLock=true;
    }
    if(!specialKey)p.specialLock=false;
-   if(ultimateKey&&!p.ultimateLock&&p.meter>=100){
-     p.ultimateLock=true;p.ultimate=78;p.attack=78;p.damage=0;p.meter=0;
-     o.hp=Math.max(0,o.hp-30);o.stun=48;shake=7;
-     for(let n=0;n<18;n++)particles.push({x:p.x,y:FLOOR-28,vx:(Math.random()-.5)*4,vy:-Math.random()*3,life:24,c:colors[i]});
+   if(specialKey&&!p.guard&&!p.specialLock&&p.specialCd===0){
+     p.specialLock=true;p.specialCd=48;p.special=24;p.attack=27;p.damage=13;p.hitTarget=-1;
+     p.meter=Math.min(100,p.meter+8);shake=2;
    }
    if(!ultimateKey)p.ultimateLock=false;
+   if(ultimateKey&&!p.guard&&!p.ultimateLock&&p.meter>=100){
+     const distance=(o.x-p.x)*p.face;
+     const height=Math.abs((o.y||FLOOR)-(p.y||FLOOR));
+     if(distance>0&&distance<=88&&height<48){
+       p.ultimateLock=true;p.ultimate=78;p.attack=78;p.damage=0;p.meter=0;
+       o.hp=Math.max(0,o.hp-30);o.stun=48;o.vx=p.face*3;shake=7;
+       for(let n=0;n<18;n++)particles.push({x:p.x,y:FLOOR-28,vx:(Math.random()-.5)*4,vy:-Math.random()*3,life:24,c:colors[i]});
+     }else{
+       status.textContent='MOVE CLOSER FOR ULTIMATE';
+     }
+   }
  }
- p.y=(p.y||FLOOR)+p.vy;p.vy+=0.28;
+ p.y=(p.y||FLOOR)+p.vy;
+ p.vy+=0.28;
  if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;}
- p.x=Math.max(34,Math.min(350,p.x));
+ p.x=Math.max(28,Math.min(356,p.x));
  if(p.attack>0)p.attack--;
  if(p.special>0)p.special--;
  if(p.ultimate>0)p.ultimate--;
@@ -117,6 +139,14 @@ function update(p,o,i){
 function combat(){
  const a=fighters[0],b=fighters[1];
  update(a,b,0);update(b,a,1);
+ // Keep fighters from passing through each other.
+ const gap=b.x-a.x;
+ if(Math.abs(gap)<26){
+   const push=(26-Math.abs(gap))/2;
+   if(gap>=0){a.x-=push;b.x+=push;}else{a.x+=push;b.x-=push;}
+   a.x=Math.max(28,Math.min(356,a.x));
+   b.x=Math.max(28,Math.min(356,b.x));
+ }
  for(const [p,o,pi,oi] of [[a,b,0,1],[b,a,1,0]]){
    const active=p.attack>=8&&p.attack<=18;
    const alreadyHit=p.hitTarget===oi;
@@ -126,16 +156,13 @@ function combat(){
    const verticalReach=(p.y<FLOOR-8||o.y<FLOOR-8)?42:34;
    if(active&&!alreadyHit&&dx>5&&dx<reach&&dy<verticalReach){
      const facingBlock=o.guard&&o.face===-p.face;
-     const damage=facingBlock?1:p.damage;
-     o.hp=Math.max(0,o.hp-damage);
+     o.hp=Math.max(0,o.hp-(facingBlock?1:p.damage));
      o.stun=facingBlock?3:10;
-     o.vx=facingBlock?o.face*-0.5:p.face*2.4;
+     o.vx=p.face*(facingBlock?.8:2.8);
      p.hitTarget=oi;
      p.meter=Math.min(100,p.meter+(facingBlock?3:14));
      shake=facingBlock?2:4;
-     if(!facingBlock){
-       particles.push({x:o.x,y:(o.y||FLOOR)-30,vx:(Math.random()-.5)*3,vy:-2,life:18,c:colors[selection[pi]]});
-     }
+     if(!facingBlock)particles.push({x:o.x,y:(o.y||FLOOR)-30,vx:(Math.random()-.5)*3,vy:-2,life:18,c:colors[selection[pi]]});
    }
    if(p.attack===0)p.hitTarget=-1;
  }
