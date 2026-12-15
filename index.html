@@ -25,10 +25,10 @@ function glow(x,y,r,c,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginP
 function backdrop(){let grad=ctx.createLinearGradient(0,0,0,224);grad.addColorStop(0,'#111322');grad.addColorStop(.55,'#302035');grad.addColorStop(1,'#0b0b13');ctx.fillStyle=grad;ctx.fillRect(0,0,384,224);
 for(let i=0;i<11;i++){let x=i*39-8,h=48+(i*17)%39;rect(x,166-h,27,h,'#171725');rect(x+3,169-h,2,h-8,'#382338');}
 glow(192,78,43,'#b62c52',.12);ctx.fillStyle='#47263c';ctx.beginPath();ctx.arc(192,78,27,0,7);ctx.fill();rect(0,176,384,48,'#12111a');rect(0,176,384,2,'#a84966');for(let i=0;i<12;i++){ctx.strokeStyle='#261d2a';ctx.beginPath();ctx.moveTo(i*34,183);ctx.lineTo(i*34+17,223);ctx.stroke();}}
-function drawFighter(p,id){
+function drawFighter(p,id,playerIndex=-1){
  const x=Math.round(p.x),y=Math.round((p.y||FLOOR)),color=colors[id];
  const moving=Math.abs(p.vx||0)>.2;
- const isWinner=mode==='over'&&winner===id;
+ const isWinner=mode==='over'&&winner===playerIndex;
  let pose=isWinner?(id===1?7:0):(p.stun>0?7:(p.attack>0?6:(p.guard?3:(p.crouch?2:(p.dash>0?4:(y<FLOOR-2?5:(moving?1:0)))))));
  glow(x,FLOOR-3,16,color,.10);
  const atlas=spriteAtlases[id];
@@ -160,7 +160,7 @@ function endScreen(){
  }else{
    const win=winner,lose=1-winner;
    const champ={...fighters[win],x:192,y:FLOOR,face:win===0?1:-1,attack:0,guard:false,special:0,ultimate:0,stun:0,vx:0};
-   drawFighter(champ,selection[win]);
+   drawFighter(champ,selection[win],win);
    text('WINNER',192,54,7,'#ff91ad','center');
    text(names[selection[win]],192,76,15,colors[selection[win]],'center');
    text('P'+(win+1)+' TAKES THE ROUND',192,151,7,'#e8d5df','center');
@@ -176,7 +176,7 @@ function render(){
  if(mode==='title')title();
  else if(mode==='select')selectScreen();
  else if(mode==='over')endScreen();
- else{backdrop();combat();drawFighter(fighters[0],selection[0]);drawFighter(fighters[1],selection[1]);hud();if(fighters[0].ultimate>0||fighters[1].ultimate>0){const u=fighters[0].ultimate>0?0:1;rect(72,62,240,19,'#160d1b');text(['REDLINE','LAST BREATH','ZERO POINT'][selection[u]],192,75,10,colors[selection[u]],'center');}}
+ else{backdrop();combat();drawFighter(fighters[0],selection[0],0);drawFighter(fighters[1],selection[1],1);hud();if(fighters[0].ultimate>0||fighters[1].ultimate>0){const u=fighters[0].ultimate>0?0:1;rect(72,62,240,19,'#160d1b');text(['REDLINE','LAST BREATH','ZERO POINT'][selection[u]],192,75,10,colors[selection[u]],'center');}}
  ctx.restore();
  requestAnimationFrame(render);
 }
