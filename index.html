@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HELLBOUND</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -10%,#51213c,#17121e 55%,#08090f);color:#f8edf2;font:14px system-ui}main{width:min(100%,1100px)}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}.logo{font-size:clamp(30px,5vw,48px);font-weight:950;letter-spacing:.2em;text-shadow:0 0 26px #e52e5c}.sub,.build{font:10px monospace;letter-spacing:.25em;color:#c18fa4}.frame{border:1px solid #a34c68;box-shadow:0 0 0 5px #211521,0 24px 70px #000b;background:#080910}.playfield{display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:12/7!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:#111322!important;border-bottom:1px solid #67364b}canvas#game{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;aspect-ratio:12/7!important;image-rendering:auto!important;background:#111322!important;border:0!important}.status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#1c1521;border-top:1px solid #67364b;color:#c8b4c1;font:10px monospace;letter-spacing:.12em}button{background:#401e31;border:1px solid #ad4a69;color:white;padding:8px 13px;font-weight:800;cursor:pointer}.controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#a99bab;font:10px monospace;margin-top:13px}.controls b{color:#f2dce5}.foot{font:10px monospace;color:#8b7487;margin-top:12px}
-</style></head><body><main><header><div><div class="logo">HELLBOUND</div><div class="sub">THE PIT HAS NO EXIT</div></div><div class="build">ARCADE SYSTEM // BUILD 1.4 // FITTED SPRITES + FINISHED MATCH FLOW</div></header>
+</style></head><body><main><header><div><div class="logo">HELLBOUND</div><div class="sub">THE PIT HAS NO EXIT</div></div><div class="build">ARCADE SYSTEM // BUILD 1.5 // HITBOX + MATCH END FIX</div></header>
 <div class="frame"><div class="playfield"><canvas id="game" width="1152" height="672" tabindex="0" aria-label="HELLBOUND game playfield"></canvas></div><div class="status"><span>MODE: ARCADE / LOCAL VERSUS</span><span id="status">CLICK OR PRESS ENTER</span><button id="reset">RETURN TO MENU</button></div></div>
-<div class="controls"><span><b>P1</b> A/D MOVE · W JUMP · S CROUCH · Q DASH · F LIGHT · G HEAVY · H SPECIAL · R ULTIMATE · T GUARD</span><span><b>P2</b> ←/→ MOVE · ↑ JUMP · ↓ CROUCH · O DASH · J LIGHT · K HEAVY · L SPECIAL · U ULTIMATE · I GUARD</span></div><div class="foot">384 × 224 LOGICAL PLAYFIELD · 3× HI-RES TEXT · BUILD 1.4</div></main>
+<div class="controls"><span><b>P1</b> A/D MOVE · W JUMP · S CROUCH · Q DASH · F LIGHT · G HEAVY · H SPECIAL · R ULTIMATE · T GUARD</span><span><b>P2</b> ←/→ MOVE · ↑ JUMP · ↓ CROUCH · O DASH · J LIGHT · K HEAVY · L SPECIAL · U ULTIMATE · I GUARD</span></div><div class="foot">384 × 224 LOGICAL PLAYFIELD · HITBOX + END SCREEN FIX</div></main>
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),status=document.getElementById('status'),keys=Object.create(null);
@@ -16,8 +16,8 @@ let mode='title',frame=0,seconds=99,selection=[0,1],turn=0,shake=0,particles=[],
 const spriteAtlases=[new Image(),new Image(),new Image()];let spritesReady=[false,false,false];
 const spritePaths=['hank-atlas.webp','reaper-atlas.webp','phantom-atlas.webp'];
 spriteAtlases.forEach((img,i)=>{img.onload=()=>{spritesReady[i]=true;};img.onerror=()=>{status.textContent='SPRITE FILE MISSING: '+spritePaths[i]+' — ADD THE NEW ATLAS FILES';};img.src='./assets/sprites/'+spritePaths[i];});
-const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}];
-function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false}));seconds=99;mode='fight';status.textContent='FIGHT!';}
+const fighters=[{x:105,y:FLOOR,hp:100,meter:0,face:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1},{x:279,y:FLOOR,hp:100,meter:0,face:-1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1}];
+function reset(){fighters.forEach((p,i)=>Object.assign(p,{x:i?279:105,y:FLOOR,hp:100,meter:0,face:i?-1:1,vy:0,vx:0,stun:0,attack:0,damage:5,guard:false,crouch:false,dash:0,cd:0,specialCd:0,special:0,ultimate:0,specialLock:false,ultimateLock:false,hitTarget:-1}));seconds=99;mode='fight';status.textContent='FIGHT!';}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 function text(s,x,y,size=8,color='#fff',align='left'){ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.textAlign=align;ctx.fillText(s,x,y);}
 function poly(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(v=>ctx.lineTo(v[0],v[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
@@ -37,7 +37,7 @@ function drawFighter(p,id){
    ctx.imageSmoothingEnabled=true;
    ctx.translate(x,0);
    ctx.scale(p.face,1);
-   const dw=64,dh=114,dy=y-dh+3;
+   const dw=60,dh=106,dy=y-dh+3;
    ctx.drawImage(atlas,pose*192,0,192,341,-dw/2,dy,dw,dh);
    ctx.restore();
  }else{
@@ -93,9 +93,9 @@ function update(p,o,i){
    else{p.vx=p.guard?0:(right?1:0)-(left?1:0);}
    p.x+=p.vx*(p.crouch?0.35:1.7);
    if(jump&&p.vy===0&&!p.crouch)p.vy=-5.3;
-   if((light||heavy)&&!p.attack){p.attack=heavy?22:15;p.damage=heavy?10:5;p.special=0;}
+   if((light||heavy)&&!p.attack){p.attack=heavy?22:15;p.damage=heavy?10:5;p.special=0;p.hitTarget=-1;}
    if(specialKey&&!p.specialLock&&p.specialCd===0){
-     p.specialLock=true;p.specialCd=48;p.special=24;p.attack=27;p.damage=13;
+     p.specialLock=true;p.specialCd=48;p.special=24;p.attack=27;p.damage=13;p.hitTarget=-1;
      p.specialType=down?'low':(p.face===1?(right?'forward':'normal'):(left?'forward':'normal'));
      p.meter=Math.min(100,p.meter+8);shake=2;
    }
@@ -115,20 +115,71 @@ function update(p,o,i){
  if(p.ultimate>0)p.ultimate--;
 }
 function combat(){
- let a=fighters[0],b=fighters[1];update(a,b,0);update(b,a,1);
- for(let [p,o] of [[a,b],[b,a]]){
-   if(p.attack>7&&Math.abs(p.x-o.x)<(p.special?52:34)&&Math.sign(o.x-p.x)===p.face&&Math.abs((p.y||FLOOR)-(o.y||FLOOR))<31){
-     const blocked=o.guard&&p.special===0;
-     o.hp=Math.max(0,o.hp-(blocked?1:p.damage));o.stun=blocked?2:8;
-     p.meter=Math.min(100,p.meter+(blocked?2:12));p.attack=6;shake=3;
-     if(!blocked){particles.push({x:o.x,y:FLOOR-30,vx:(Math.random()-.5)*3,vy:-2,life:14,c:colors[selection[p===a?0:1]]});}
+ const a=fighters[0],b=fighters[1];
+ update(a,b,0);update(b,a,1);
+ for(const [p,o,pi,oi] of [[a,b,0,1],[b,a,1,0]]){
+   const active=p.attack>=8&&p.attack<=18;
+   const alreadyHit=p.hitTarget===oi;
+   const dx=(o.x-p.x)*p.face;
+   const dy=Math.abs((p.y||FLOOR)-(o.y||FLOOR));
+   const reach=p.special>0?62:(p.damage>=10?48:39);
+   const verticalReach=(p.y<FLOOR-8||o.y<FLOOR-8)?42:34;
+   if(active&&!alreadyHit&&dx>5&&dx<reach&&dy<verticalReach){
+     const facingBlock=o.guard&&o.face===-p.face;
+     const damage=facingBlock?1:p.damage;
+     o.hp=Math.max(0,o.hp-damage);
+     o.stun=facingBlock?3:10;
+     o.vx=facingBlock?o.face*-0.5:p.face*2.4;
+     p.hitTarget=oi;
+     p.meter=Math.min(100,p.meter+(facingBlock?3:14));
+     shake=facingBlock?2:4;
+     if(!facingBlock){
+       particles.push({x:o.x,y:(o.y||FLOOR)-30,vx:(Math.random()-.5)*3,vy:-2,life:18,c:colors[selection[pi]]});
+     }
    }
+   if(p.attack===0)p.hitTarget=-1;
  }
- for(let i=particles.length-1;i>=0;i--){let q=particles[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.12;q.life--;if(q.life<=0)particles.splice(i,1);else{ctx.globalAlpha=q.life/24;rect(q.x,q.y,2,2,q.c);ctx.globalAlpha=1;}}
+ for(let i=particles.length-1;i>=0;i--){
+   const q=particles[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.12;q.life--;
+   if(q.life<=0)particles.splice(i,1);
+   else{ctx.globalAlpha=q.life/24;rect(q.x,q.y,2,2,q.c);ctx.globalAlpha=1;}
+ }
  if(frame%60===0)seconds=Math.max(0,seconds-1);
- if(!a.hp||!b.hp||!seconds){winner=a.hp===b.hp?-1:a.hp>b.hp?0:1;mode='over';status.textContent=(winner<0?'DRAW':names[selection[winner]]+' WINS')+'  ·  ENTER / CLICK TO REMATCH';}
+ if(a.hp<=0||b.hp<=0||seconds<=0){
+   winner=a.hp===b.hp?-1:(a.hp>b.hp?0:1);
+   mode='over';
+   status.textContent=winner<0?'DOUBLE KNOCKOUT — DRAW':names[selection[winner]]+' WINS — ENTER / CLICK TO REMATCH';
+ }
 }
-function render(){frame++;ctx.save();if(shake){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.7;}if(mode==='title')title();else if(mode==='select')selectScreen();else{backdrop();if(mode==='fight')combat();drawFighter(fighters[0],selection[0]);drawFighter(fighters[1],selection[1]);hud();if(fighters[0].ultimate>0||fighters[1].ultimate>0){const u=fighters[0].ultimate>0?0:1;rect(72,62,240,19,'#160d1b');text(['REDLINE','LAST BREATH','ZERO POINT'][selection[u]],192,75,10,colors[selection[u]],'center');}}ctx.restore();requestAnimationFrame(render);}
+function endScreen(){
+ backdrop();
+ text('MATCH OVER',192,35,15,'#f7eaf1','center');
+ if(winner<0){
+   text('DOUBLE KNOCKOUT',192,78,12,'#ff91ad','center');
+   text('DRAW',192,104,18,'#fff','center');
+ }else{
+   const win=winner,lose=1-winner;
+   const champ={...fighters[win],x:192,y:FLOOR,face:win===0?1:-1,attack:0,guard:false,special:0,ultimate:0,stun:0,vx:0};
+   drawFighter(champ,selection[win]);
+   text('WINNER',192,54,7,'#ff91ad','center');
+   text(names[selection[win]],192,76,15,colors[selection[win]],'center');
+   text('P'+(win+1)+' TAKES THE ROUND',192,151,7,'#e8d5df','center');
+ }
+ rect(48,177,288,29,'#211421');rect(48,177,288,1,'#a84966');
+ text('ENTER / CLICK  REMATCH',192,190,8,'#fff','center');
+ text('ESC  FIGHTER SELECT',192,200,6,'#d8b9c8','center');
+}
+function render(){
+ frame++;
+ ctx.save();
+ if(shake&&mode==='fight'){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.7;}
+ if(mode==='title')title();
+ else if(mode==='select')selectScreen();
+ else if(mode==='over')endScreen();
+ else{backdrop();combat();drawFighter(fighters[0],selection[0]);drawFighter(fighters[1],selection[1]);hud();if(fighters[0].ultimate>0||fighters[1].ultimate>0){const u=fighters[0].ultimate>0?0:1;rect(72,62,240,19,'#160d1b');text(['REDLINE','LAST BREATH','ZERO POINT'][selection[u]],192,75,10,colors[selection[u]],'center');}}
+ ctx.restore();
+ requestAnimationFrame(render);
+}
 function confirmAction(){
  if(mode==='title'){mode='select';status.textContent='FIGHTER SELECT';}
  else if(mode==='select'){if(turn===0){turn=1;status.textContent='PLAYER 2 SELECT';}else{turn=0;reset();}}
