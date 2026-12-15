@@ -21,7 +21,7 @@ Open `index.html` in a modern desktop browser. No build tools or dependencies ar
 
 Press Enter to advance, confirm, or rematch. Press Escape to return to fighter select. The Return to Menu button resets to the title screen.
 
-## Current build — 1.3
+## Current build — 1.4
 - 384 × 224 internal canvas resolution.
 - High-contrast arcade title screen, two-player fighter select, local versus match, health bars, timer, hit reactions, and rematch flow.
 - Victory/rematch instructions are displayed in the page status bar below the playfield, leaving the in-game victory scene unobstructed.
@@ -44,3 +44,11 @@ The game renderer now loads three separate 8-pose, high-resolution atlases:
 - `assets/sprites/phantom-atlas.webp`
 
 Each frame is 192 × 341 pixels. Upload the three `.webp` files from `HELLBOUND_HighRes_Sprites_v1.1.zip` into `assets/sprites/` on the `main` branch. The previous tiny combined atlas is no longer used by the renderer.
+
+
+## Build 1.4 polish
+- Fighter display size reduced to 64 × 114 logical pixels so the full arena remains visible.
+- Eight-pose atlases load independently for Hank, Reaper, and Phantom.
+- Reaper uses the final smile pose on victory; Hank and Phantom return to their standing pose.
+- Fighters stay inside the arena bounds and attacks must face the opponent to connect.
+- Match result and rematch prompt stay in the page status bar, outside the fight canvas.
