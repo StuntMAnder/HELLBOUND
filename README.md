@@ -21,15 +21,16 @@ Open `index.html` in a modern desktop browser. No build tools or dependencies ar
 
 Press Enter to advance, confirm, or rematch. Press Escape to return to fighter select. The Return to Menu button resets to the title screen.
 
-## Current build
+## Current build — 1.3
 - 384 × 224 internal canvas resolution.
-- Title screen, two-player fighter select, local versus match, health bars, timer, hit reactions, and rematch flow.
+- High-contrast arcade title screen, two-player fighter select, local versus match, health bars, timer, hit reactions, and rematch flow.
+- Victory/rematch instructions are displayed in the page status bar below the playfield, leaving the in-game victory scene unobstructed.
 - Original sprite atlas with 5 pose cells for each fighter: idle, walk, crouch, jump, and attack.
 - Sprite poses switch for idle, movement, crouch, jump, and attack; guard and dash add visual effects and movement states.
 - Special attacks, meter gain, and character-specific cinematic ultimate names: REDLINE, LAST BREATH, and ZERO POINT.
 
 ## Sprite atlas
-The sprite atlas was prepared from the supplied combined character sheet. It is stored as base64-encoded WebP at `assets/sprites/hellbound-fighters.webp.b64` and decoded by the game at runtime. This keeps the sprite artwork in the repository without requiring a build step.
+The current renderer loads the three separate high-resolution WebP atlases from `assets/sprites/`.
 
 ## Development notes
 This is an upgraded playable prototype, not a finished commercial fighting-game engine. Frame-perfect hitboxes, complete frame data, sound, stage variety, CPU opponents, and fully hand-animated ultimate sequences remain future polish items.
