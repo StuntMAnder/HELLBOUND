@@ -29,7 +29,8 @@ function drawFighter(p,id,playerIndex=-1){
  const x=Math.round(p.x),y=Math.round((p.y||FLOOR)),color=colors[id];
  const moving=Math.abs(p.vx||0)>.2;
  const isWinner=mode==='over'&&winner===playerIndex;
- let pose=isWinner?(id===1?7:0):(p.stun>0?7:(p.attack>0?6:(p.guard?3:(p.crouch?2:(p.dash>0?4:(y<FLOOR-2?5:(moving?1:0)))))));
+ const walkPose=moving&&Math.floor(frame/7)%2===1?1:0;
+ let pose=isWinner?(id===1?7:0):(p.stun>0?7:(p.attack>0?6:(p.guard?3:(p.crouch?2:(p.dash>0?4:(y<FLOOR-2?5:walkPose))))));
  glow(x,FLOOR-3,16,color,.10);
  const atlas=spriteAtlases[id];
  if(spritesReady[id]){
@@ -38,7 +39,13 @@ function drawFighter(p,id,playerIndex=-1){
    ctx.translate(x,0);
    ctx.scale(p.face,1);
    const dw=60,dh=106,dy=y-dh+3;
-   ctx.drawImage(atlas,pose*192,0,192,341,-dw/2,dy,dw,dh);
+   // The supplied atlas has uneven, overlapping pose bounds; do not slice it into equal 192px cells.
+   const sourceFrames=[
+     [0,192],[192,192],[384,192],[576,192],[768,192],
+     [960,150],[1110,240],[1350,186]
+   ];
+   const [sx,sw]=sourceFrames[pose]||sourceFrames[0];
+   ctx.drawImage(atlas,sx,0,sw,341,-dw/2,dy,dw,dh);
    ctx.restore();
  }else{
    rect(x-9,y-37,18,31,color);
